@@ -105,3 +105,29 @@ def resolve_tts_health_url() -> str:
         return explicit.rstrip("/")
     base = resolve_tts_base_url()
     return f"{base}{DEFAULT_TTS_HEALTH_PATH}"
+
+
+def lead_qualification_enabled() -> bool:
+    """Return whether lead qualification is enabled.
+
+    The feature remains disabled when the variable is missing.
+    Invalid values raise an error so deployment configuration problems
+    are detected during Worker startup.
+    """
+    raw = os.environ.get("LEAD_QUALIFICATION_ENABLED")
+
+    if raw is None:
+        return False
+
+    normalized = raw.strip().lower()
+
+    if normalized in ("1", "true", "yes", "on"):
+        return True
+
+    if normalized in ("0", "false", "no", "off", ""):
+        return False
+
+    raise ValueError(
+        "LEAD_QUALIFICATION_ENABLED must be one of: "
+        "true, false, 1, 0, yes, no, on, off"
+    )

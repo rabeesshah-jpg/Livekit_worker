@@ -1236,6 +1236,7 @@ def _worker_prewarm(proc: JobProcess) -> None:
 
 def main():
     from worker.config.logging_setup import PIPELINE_LATENCY_LOG_NAME
+    from worker.agent.worker_env import lead_qualification_enabled
 
     log_path = setup_worker_logging(_ROOT)
     log_block(
@@ -1247,6 +1248,11 @@ def main():
         log_file=str(log_path),
         pipeline_latency_log=str(_ROOT / "logs" / PIPELINE_LATENCY_LOG_NAME),
         agent_name=_env("VOICE_AGENT_NAME", "voice-agent"),
+    )
+    qualification_enabled = lead_qualification_enabled()
+    logger.info(
+        "Lead qualification feature flag loaded: enabled=%s",
+        qualification_enabled,
     )
     _startup_provider_checks()
     cli.run_app(
